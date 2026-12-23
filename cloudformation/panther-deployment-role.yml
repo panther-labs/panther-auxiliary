@@ -811,6 +811,16 @@ Resources:
               - wafv2:AssociateWebACL
               - wafv2:DisassociateWebACL
             Resource: '*'
+          - Sid: PantherDevWAFIPSets
+            Effect: Allow
+            Action:
+              - wafv2:CreateIPSet
+              - wafv2:UpdateIPSet
+              - wafv2:DeleteIPSet
+            Resource: !Sub arn:${AWS::Partition}:wafv2:${AWS::Region}:${AWS::AccountId}:regional/ipset/console-api-allowlist-*/*
+            Condition:
+              StringEquals:
+                aws:PrincipalOrgID: o-wyibehgf3h
 
 Outputs:
   DeploymentRoleArn:
