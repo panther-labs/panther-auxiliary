@@ -1010,19 +1010,14 @@ resource "aws_iam_policy" "deployment_policy_5" {
         "Resource" : "*"
       },
       {
-        "Sid" : "PantherDevWAFIPSets",
+        "Sid" : "PantherConsoleApiAllowlistIPSets",
         "Effect" : "Allow",
         "Action" : [
           "wafv2:CreateIPSet",
           "wafv2:UpdateIPSet",
           "wafv2:DeleteIPSet"
         ],
-        "Resource" : "arn:${data.aws_partition.current.partition}:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/ipset/console-api-allowlist-*/*",
-        "Condition" : {
-          "StringEquals" : {
-            "aws:PrincipalOrgID" : "o-wyibehgf3h"
-          }
-        }
+        "Resource" : "arn:${data.aws_partition.current.partition}:wafv2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:regional/ipset/console-api-allowlist-*/*"
       }
     ]
   })
