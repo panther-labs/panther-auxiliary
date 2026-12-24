@@ -583,223 +583,240 @@ resource "aws_iam_policy" "deployment_policy_3" {
   name = local.internal_deploy_specified ? "PantherInfraManagementPolicy3-${data.aws_region.current.name}" : "PantherInfraManagementPolicy3"
   policy = jsonencode({
     "Version" : "2012-10-17",
-    "Statement" : [
-      {
-        "Sid" : "Bedrock",
-        "Effect" : "Allow",
-        "Action" : [
-          "bedrock:GetUseCaseForModelAccess",
-          "bedrock:PutUseCaseForModelAccess"
-        ],
-        "Resource" : "*"
-      },
-      {
-        "Sid" : "PantherKMS",
-        "Effect" : "Allow",
-        "Action" : [
-          "kms:CreateGrant",
-          "kms:Decrypt",
-          "kms:EnableKeyRotation",
-          "kms:Encrypt",
-          "kms:GenerateDataKey",
-          "kms:GenerateDataKeyWithoutPlaintext",
-          "kms:UpdateAlias"
-        ],
-        "Resource" : "arn:${data.aws_partition.current.partition}:kms:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:key/panther*"
-      },
-      {
-        "Sid" : "DevPulumiOktaSupport",
-        "Effect" : "Allow",
-        "Action" : ["kms:Decrypt"],
-        "Resource" : "arn:aws:kms:us-west-2:246537256134:key/bc6a94a9-56a1-41b7-83aa-fddeb4df255e"
-      },
-      {
-        "Sid" : "PulumiOktaSecret",
-        "Effect" : "Allow",
-        "Action" : ["secretsmanager:GetSecretValue"],
-        "Resource" : "arn:aws:secretsmanager:us-west-2:246537256134:secret:pulumi/okta-epd-login-app-management-token-05Mnkv"
-      },
-      {
-        "Sid" : "DatadogAppKeyDecrypt",
-        "Effect" : "Allow",
-        "Action" : ["kms:Decrypt"],
-        "Resource" : "arn:aws:kms:us-west-2:246537256134:key/8414ef50-0d92-46da-8032-fbf879a99e2a"
-      },
-      {
-        "Sid" : "DatadogAppKeySecret",
-        "Effect" : "Allow",
-        "Action" : ["secretsmanager:GetSecretValue"],
-        "Resource" : "arn:aws:secretsmanager:us-west-2:246537256134:secret:DatadogAppKeySecret-9XsU25TsI2kk-tvse5e"
-      },
-      {
-        "Sid" : "PantherManageSecrets",
-        "Effect" : "Allow",
-        "Action" : [
-          "secretsmanager:CancelRotateSecret",
-          "secretsmanager:CreateSecret",
-          "secretsmanager:DeleteSecret",
-          "secretsmanager:GetSecretValue",
-          "secretsmanager:PutSecretValue",
-          "secretsmanager:RotateSecret",
-          "secretsmanager:TagResource",
-          "secretsmanager:UpdateSecret"
-        ],
-        "Resource" : "arn:${data.aws_partition.current.partition}:secretsmanager:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:secret:panther*"
-      },
-      {
-        "Sid" : "PantherLogs",
-        "Effect" : "Allow",
-        "Action" : [
-          "logs:AssociateKmsKey",
-          "logs:CreateLogGroup",
-          "logs:DeleteLogGroup",
-          "logs:PutRetentionPolicy",
-          "logs:PutSubscriptionFilter",
-          "logs:DeleteSubscriptionFilter",
-          "logs:TagLogGroup",
-          "logs:TagResource",
-          "logs:UntagResource",
-          "logs:UntagLogGroup"
-        ],
-        "Resource" : [
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/apigateway/welcome*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/batch/job*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/cloudtrail/*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/codebuild/panther*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/gateway/panther*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda-insights*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/datadog-log-forwarder*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/panther*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/vpc*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:aws-waf-logs-*",
-          "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:panther-*"
-        ]
-      },
-      {
-        "Sid" : "PantherLogsResourcePolicy",
-        "Effect" : "Allow",
-        "Action" : [
-          "logs:PutResourcePolicy",
-          "logs:DeleteResourcePolicy",
-          "logs:DescribeResourcePolicies"
-        ],
-        "Resource" : "*"
-      },
-      {
-        "Sid" : "PantherCognito",
-        "Effect" : "Allow",
-        "Action" : [
-          "cognito-idp:CreateUserPool",
-          "cognito-idp:TagResource"
-        ],
-        "Resource" : "arn:${data.aws_partition.current.partition}:cognito-idp:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:userpool/*"
-      },
-      {
-        "Sid" : "PantherCognitoManagement",
-        "Effect" : "Allow",
-        "Action" : [
-          "cognito-idp:CreateIdentityProvider",
-          "cognito-idp:CreateUserPoolClient",
-          "cognito-idp:CreateUserPoolDomain",
-          "cognito-idp:DeleteIdentityProvider",
-          "cognito-idp:DeleteUserPoolClient",
-          "cognito-idp:SetUserPoolMfaConfig",
-          "cognito-idp:UntagResource",
-          "cognito-idp:UpdateIdentityProvider",
-          "cognito-idp:UpdateUserPool",
-          "cognito-idp:UpdateUserPoolClient"
-        ],
-        "Resource" : "arn:${data.aws_partition.current.partition}:cognito-idp:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:userpool/*",
-        "Condition" : {
-          "StringEquals" : {
-            "aws:ResourceTag/panther:app" : "panther"
+    "Statement" : concat(
+      [
+        {
+          "Sid" : "Bedrock",
+          "Effect" : "Allow",
+          "Action" : [
+            "bedrock:GetUseCaseForModelAccess",
+            "bedrock:PutUseCaseForModelAccess"
+          ],
+          "Resource" : "*"
+        },
+        {
+          "Sid" : "PantherKMS",
+          "Effect" : "Allow",
+          "Action" : [
+            "kms:CreateGrant",
+            "kms:Decrypt",
+            "kms:EnableKeyRotation",
+            "kms:Encrypt",
+            "kms:GenerateDataKey",
+            "kms:GenerateDataKeyWithoutPlaintext",
+            "kms:UpdateAlias"
+          ],
+          "Resource" : "arn:${data.aws_partition.current.partition}:kms:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:key/panther*"
+        },
+        {
+          "Sid" : "DevPulumiOktaSupport",
+          "Effect" : "Allow",
+          "Action" : ["kms:Decrypt"],
+          "Resource" : "arn:aws:kms:us-west-2:246537256134:key/bc6a94a9-56a1-41b7-83aa-fddeb4df255e"
+        },
+        {
+          "Sid" : "PulumiOktaSecret",
+          "Effect" : "Allow",
+          "Action" : ["secretsmanager:GetSecretValue"],
+          "Resource" : "arn:aws:secretsmanager:us-west-2:246537256134:secret:pulumi/okta-epd-login-app-management-token-05Mnkv"
+        },
+        {
+          "Sid" : "DatadogAppKeyDecrypt",
+          "Effect" : "Allow",
+          "Action" : ["kms:Decrypt"],
+          "Resource" : "arn:aws:kms:us-west-2:246537256134:key/8414ef50-0d92-46da-8032-fbf879a99e2a"
+        }
+      ],
+      local.internal_deploy_specified ? [
+        {
+          "Sid" : "AssumeDevDatadogAPIKeyReader",
+          "Effect" : "Allow",
+          "Action" : ["sts:AssumeRole"],
+          "Resource" : "arn:aws:iam::246537256134:role/DevDatadogAPIKeyReader",
+          "Condition" : {
+            "StringEquals" : {
+              "aws:PrincipalOrgID" : "o-wyibehgf3h"
+            }
           }
         }
-      },
-      {
-        "Sid" : "PantherEFSCreate",
-        "Effect" : "Allow",
-        "Action" : [
-          "elasticfilesystem:CreateFileSystem",
-          "elasticfilesystem:TagResource"
-        ],
-        "Resource" : "arn:${data.aws_partition.current.partition}:elasticfilesystem:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:file-system/*"
-      },
-      {
-        "Sid" : "PantherEFSManage",
-        "Effect" : "Allow",
-        "Action" : [
-          "elasticfilesystem:CreateAccessPoint",
-          "elasticfilesystem:CreateMountTarget",
-          "elasticfilesystem:DeleteAccessPoint",
-          "elasticfilesystem:DeleteFileSystem",
-          "elasticfilesystem:DeleteMountTarget",
-          "elasticfilesystem:PutLifecycleConfiguration",
-          "elasticfilesystem:TagResource",
-          "elasticfilesystem:UntagResource"
-        ],
-        "Resource" : [
-          "arn:${data.aws_partition.current.partition}:elasticfilesystem:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:file-system/*",
-          "arn:${data.aws_partition.current.partition}:elasticfilesystem:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:access-point/*"
-        ]
-      },
-      {
-        "Sid" : "PantherBatch",
-        "Effect" : "Allow",
-        "Action" : [
-          "batch:CreateComputeEnvironment",
-          "batch:CreateJobQueue",
-          "batch:DeleteComputeEnvironment",
-          "batch:DeleteJobQueue",
-          "batch:DeregisterJobDefinition",
-          "batch:RegisterJobDefinition",
-          "batch:TagResource",
-          "batch:UntagResource",
-          "batch:UpdateComputeEnvironment",
-          "batch:UpdateJobQueue"
-        ],
-        "Resource" : [
-          "arn:${data.aws_partition.current.partition}:batch:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:compute-environment/panther*",
-          "arn:${data.aws_partition.current.partition}:batch:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:job-definition/panther*",
-          "arn:${data.aws_partition.current.partition}:batch:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:job-queue/panther*"
-        ]
-      },
-      {
-        "Sid" : "PantherECSManage",
-        "Effect" : "Allow",
-        "Action" : [
-          "ecs:CreateService",
-          "ecs:DeleteCluster",
-          "ecs:DeleteService",
-          "ecs:PutClusterCapacityProviders",
-          "ecs:RegisterTaskDefinition",
-          "ecs:TagResource",
-          "ecs:UntagResource",
-          "ecs:UpdateCluster",
-          "ecs:UpdateClusterSettings",
-          "ecs:UpdateService"
-        ],
-        "Resource" : [
-          "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:cluster/panther*",
-          "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:service/panther-*",
-          "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:task-definition/panther-*"
-        ]
-      },
-      {
-        "Sid" : "PantherCWDashboard",
-        "Effect" : "Allow",
-        "Action" : ["cloudwatch:PutDashboard"],
-        "Resource" : "arn:${data.aws_partition.current.partition}:cloudwatch::${data.aws_caller_identity.current.account_id}:dashboard/Panther*"
-      },
-      {
-        "Sid" : "PantherUpdateSnowPipeCluster",
-        "Effect" : "Allow",
-        "Action" : ["iam:UpdateAssumeRolePolicy"],
-        "Resource" : [
-          "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:role/panther-snowflake-logprocessing-role-${data.aws_region.current.name}"
-        ]
-      }
-    ]
+      ] : [],
+      [
+        {
+          "Sid" : "DatadogAppKeySecret",
+          "Effect" : "Allow",
+          "Action" : ["secretsmanager:GetSecretValue"],
+          "Resource" : "arn:aws:secretsmanager:us-west-2:246537256134:secret:DatadogAppKeySecret-9XsU25TsI2kk-tvse5e"
+        },
+        {
+          "Sid" : "PantherManageSecrets",
+          "Effect" : "Allow",
+          "Action" : [
+            "secretsmanager:CancelRotateSecret",
+            "secretsmanager:CreateSecret",
+            "secretsmanager:DeleteSecret",
+            "secretsmanager:GetSecretValue",
+            "secretsmanager:PutSecretValue",
+            "secretsmanager:RotateSecret",
+            "secretsmanager:TagResource",
+            "secretsmanager:UpdateSecret"
+          ],
+          "Resource" : "arn:${data.aws_partition.current.partition}:secretsmanager:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:secret:panther*"
+        },
+        {
+          "Sid" : "PantherLogs",
+          "Effect" : "Allow",
+          "Action" : [
+            "logs:AssociateKmsKey",
+            "logs:CreateLogGroup",
+            "logs:DeleteLogGroup",
+            "logs:PutRetentionPolicy",
+            "logs:PutSubscriptionFilter",
+            "logs:DeleteSubscriptionFilter",
+            "logs:TagLogGroup",
+            "logs:TagResource",
+            "logs:UntagResource",
+            "logs:UntagLogGroup"
+          ],
+          "Resource" : [
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/apigateway/welcome*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/batch/job*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/cloudtrail/*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/codebuild/panther*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/gateway/panther*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda-insights*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/datadog-log-forwarder*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/panther*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:/aws/vpc*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:aws-waf-logs-*",
+            "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:panther-*"
+          ]
+        },
+        {
+          "Sid" : "PantherLogsResourcePolicy",
+          "Effect" : "Allow",
+          "Action" : [
+            "logs:PutResourcePolicy",
+            "logs:DeleteResourcePolicy",
+            "logs:DescribeResourcePolicies"
+          ],
+          "Resource" : "*"
+        },
+        {
+          "Sid" : "PantherCognito",
+          "Effect" : "Allow",
+          "Action" : [
+            "cognito-idp:CreateUserPool",
+            "cognito-idp:TagResource"
+          ],
+          "Resource" : "arn:${data.aws_partition.current.partition}:cognito-idp:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:userpool/*"
+        },
+        {
+          "Sid" : "PantherCognitoManagement",
+          "Effect" : "Allow",
+          "Action" : [
+            "cognito-idp:CreateIdentityProvider",
+            "cognito-idp:CreateUserPoolClient",
+            "cognito-idp:CreateUserPoolDomain",
+            "cognito-idp:DeleteIdentityProvider",
+            "cognito-idp:DeleteUserPoolClient",
+            "cognito-idp:SetUserPoolMfaConfig",
+            "cognito-idp:UntagResource",
+            "cognito-idp:UpdateIdentityProvider",
+            "cognito-idp:UpdateUserPool",
+            "cognito-idp:UpdateUserPoolClient"
+          ],
+          "Resource" : "arn:${data.aws_partition.current.partition}:cognito-idp:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:userpool/*",
+          "Condition" : {
+            "StringEquals" : {
+              "aws:ResourceTag/panther:app" : "panther"
+            }
+          }
+        },
+        {
+          "Sid" : "PantherEFSCreate",
+          "Effect" : "Allow",
+          "Action" : [
+            "elasticfilesystem:CreateFileSystem",
+            "elasticfilesystem:TagResource"
+          ],
+          "Resource" : "arn:${data.aws_partition.current.partition}:elasticfilesystem:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:file-system/*"
+        },
+        {
+          "Sid" : "PantherEFSManage",
+          "Effect" : "Allow",
+          "Action" : [
+            "elasticfilesystem:CreateAccessPoint",
+            "elasticfilesystem:CreateMountTarget",
+            "elasticfilesystem:DeleteAccessPoint",
+            "elasticfilesystem:DeleteFileSystem",
+            "elasticfilesystem:DeleteMountTarget",
+            "elasticfilesystem:PutLifecycleConfiguration",
+            "elasticfilesystem:TagResource",
+            "elasticfilesystem:UntagResource"
+          ],
+          "Resource" : [
+            "arn:${data.aws_partition.current.partition}:elasticfilesystem:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:file-system/*",
+            "arn:${data.aws_partition.current.partition}:elasticfilesystem:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:access-point/*"
+          ]
+        },
+        {
+          "Sid" : "PantherBatch",
+          "Effect" : "Allow",
+          "Action" : [
+            "batch:CreateComputeEnvironment",
+            "batch:CreateJobQueue",
+            "batch:DeleteComputeEnvironment",
+            "batch:DeleteJobQueue",
+            "batch:DeregisterJobDefinition",
+            "batch:RegisterJobDefinition",
+            "batch:TagResource",
+            "batch:UntagResource",
+            "batch:UpdateComputeEnvironment",
+            "batch:UpdateJobQueue"
+          ],
+          "Resource" : [
+            "arn:${data.aws_partition.current.partition}:batch:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:compute-environment/panther*",
+            "arn:${data.aws_partition.current.partition}:batch:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:job-definition/panther*",
+            "arn:${data.aws_partition.current.partition}:batch:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:job-queue/panther*"
+          ]
+        },
+        {
+          "Sid" : "PantherECSManage",
+          "Effect" : "Allow",
+          "Action" : [
+            "ecs:CreateService",
+            "ecs:DeleteCluster",
+            "ecs:DeleteService",
+            "ecs:PutClusterCapacityProviders",
+            "ecs:RegisterTaskDefinition",
+            "ecs:TagResource",
+            "ecs:UntagResource",
+            "ecs:UpdateCluster",
+            "ecs:UpdateClusterSettings",
+            "ecs:UpdateService"
+          ],
+          "Resource" : [
+            "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:cluster/panther*",
+            "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:service/panther-*",
+            "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:task-definition/panther-*"
+          ]
+        },
+        {
+          "Sid" : "PantherCWDashboard",
+          "Effect" : "Allow",
+          "Action" : ["cloudwatch:PutDashboard"],
+          "Resource" : "arn:${data.aws_partition.current.partition}:cloudwatch::${data.aws_caller_identity.current.account_id}:dashboard/Panther*"
+        },
+        {
+          "Sid" : "PantherUpdateSnowPipeCluster",
+          "Effect" : "Allow",
+          "Action" : ["iam:UpdateAssumeRolePolicy"],
+          "Resource" : [
+            "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:role/panther-snowflake-logprocessing-role-${data.aws_region.current.name}"
+          ]
+        }
+      ]
+    )
   })
 }
 

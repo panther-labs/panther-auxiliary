@@ -512,6 +512,16 @@ Resources:
             Effect: Allow
             Action: kms:Decrypt
             Resource: arn:aws:kms:us-west-2:246537256134:key/8414ef50-0d92-46da-8032-fbf879a99e2a
+          - !If
+            - InternalDeploySpecified
+            - Sid: AssumeDevDatadogAPIKeyReader
+              Effect: Allow
+              Action: sts:AssumeRole
+              Resource: arn:aws:iam::246537256134:role/DevDatadogAPIKeyReader
+              Condition:
+                StringEquals:
+                  aws:PrincipalOrgID: o-wyibehgf3h
+            - !Ref AWS::NoValue
           - Sid: DatadogAppKeySecret
             Effect: Allow
             Action: secretsmanager:GetSecretValue
